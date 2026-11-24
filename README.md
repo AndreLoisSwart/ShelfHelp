@@ -113,8 +113,6 @@ The design docs live in [`docs/`](docs/):
 ## Status
 
 V1 is complete and in daily use (v1.3.0). It's a personal project, so outside contributions aren't being accepted. Feel free to look around.
-<<<<<<< HEAD
-=======
 
 ## How it was built
 
