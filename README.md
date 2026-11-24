@@ -8,17 +8,6 @@ A personal project, item and notes manager that runs as a self-hosted **Home Ass
 
 It keeps track of hobby and household projects (active ones and "someday" ideas), the tools and parts they need, where those things are kept, and the notes that go with them. Claude can also read and update it through a built-in **MCP server**.
 
-Dashboard
-![Dashboard](docs/screenshots/dashboard.png)
-
-Project board
-![ProjectBoard](docs/screenshots/projectboard.png)
-
-Dashboard on mobile
-
-![Dashboard_Mobile](docs/screenshots/dashboard_mobile.png)
-
-
 ## Why
 
 Paper notes and loose lists get lost. A tool like this only helps if adding things is quick and it's worth opening regularly, so every feature is judged on that:
@@ -130,6 +119,46 @@ V1 is complete and in daily use (v1.3.0). It's a personal project, so outside co
 ## How it was built
 
 I designed and directed this project and built it with Claude Code as a pair programmer. The specs in `docs/` and the rules in [`CLAUDE.md`](CLAUDE.md) came first, and they steered the work step by step.
+
+Dashboard
+
+![Dashboard](docs/screenshots/dashboard.png)
+
+Dashboard on mobile
+
+![Dashboard_Mobile](docs/screenshots/dashboard_mobile.png)
+
+Projects board
+
+![ProjectBoard](docs/screenshots/projectboard.png)
+
+Project
+
+![Project screen](docs/screenshots/project.png)
+
+Tasks
+
+![Tasks screen](docs/screenshots/tasks.png)
+
+Items
+
+![Items](docs/screenshots/items.png)
+
+Global notes
+
+![Global notes](docs/screenshots/global_notes.png)
+
+Shopping list per main location per shop
+
+![Shopping list](docs/screenshots/shopping_list.png)
+
+Global search
+
+![Global search](docs/screenshots/global_search.png)
+
+Global Quick add
+
+![Global quick add](docs/screenshots/quick_add.png)
 
 ## License
 
