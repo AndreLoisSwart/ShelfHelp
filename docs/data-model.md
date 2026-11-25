@@ -86,6 +86,7 @@ AppSettings  id (always 1), stale_after_days (default 21, 7 to 365)
 - Done or not is the only state: `done_at` is set when it's ticked off and cleared when it's reopened. There are no due dates or subtasks.
 - Open tasks are ordered by `position`, within their project or among the standalone tasks. New tasks, and tasks moved into a project, go to the bottom. Reordering sends the full order of a project's (or the standalone) open tasks.
 - Done tasks stay on the project, most recently done first; the app shows them collapsed.
+- Setting a project to `done` or `abandoned` ticks off its open tasks. Reopening the project leaves them done.
 - A task created in a project, or moved into one, gets the project's tags. Like location tags, they are copied, only ever added.
 - Items are linked to tasks, never owned. Deleting either removes the link. Deleting a project deletes its tasks.
 - Creating, changing, reordering or deleting a task touches its project (both projects when it moves).

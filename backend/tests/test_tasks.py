@@ -74,6 +74,31 @@ def test_ticking_twice_keeps_the_done_time(api):
     assert api.patch(f"/api/tasks/{task['id']}", json={"done": True}).json()["done_at"] == done
 
 
+def test_closing_a_project_ticks_off_its_open_tasks(api):
+    shed = make_project(api)
+    done = make(api, "Pour base", project_id=shed["id"])
+    stamp = api.patch(f"/api/tasks/{done['id']}", json={"done": True}).json()["done_at"]
+    open_task = make(api, "Build frame", project_id=shed["id"])
+    other = make(api, "Elsewhere")
+
+    api.patch(f"/api/projects/{shed['id']}", json={"status": "paused"})
+    assert api.get(f"/api/tasks/{open_task['id']}").json()["done_at"] is None
+
+    api.patch(f"/api/projects/{shed['id']}", json={"status": "done"})
+    assert api.get(f"/api/tasks/{open_task['id']}").json()["done_at"] is not None
+    assert api.get(f"/api/tasks/{done['id']}").json()["done_at"] == stamp
+    assert api.get(f"/api/tasks/{other['id']}").json()["done_at"] is None
+    assert project(api, shed["id"])["task_counts"] == {"open": 0, "done": 2}
+
+    # Reopening the project leaves them done.
+    api.patch(f"/api/projects/{shed['id']}", json={"status": "active"})
+    assert project(api, shed["id"])["task_counts"] == {"open": 0, "done": 2}
+
+    late = make(api, "Late", project_id=shed["id"])
+    api.patch(f"/api/projects/{shed['id']}", json={"status": "abandoned"})
+    assert api.get(f"/api/tasks/{late['id']}").json()["done_at"] is not None
+
+
 def test_filters(api):
     shed = make_project(api)
     wood = api.post("/api/tags", json={"name": "Wood"}).json()["id"]

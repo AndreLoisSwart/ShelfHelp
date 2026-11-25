@@ -17,6 +17,10 @@ from app.modules.projects.schemas import (
 )
 from app.modules.tags import service as tags
 from app.modules.tags.models import Tag
+from app.modules.tasks.models import Task
+
+# Statuses that end a project: moving into one closes its open tasks.
+CLOSED = (ProjectStatus.DONE, ProjectStatus.ABANDONED)
 
 
 def get_project(session: Session, project_id: int) -> Project:
@@ -93,9 +97,19 @@ def update_project(session: Session, project_id: int, data: ProjectUpdate) -> Pr
     changes = data.model_dump(exclude_unset=True)
     if (tag_ids := changes.pop("tag_ids", None)) is not None:
         project.tags = tags.get_tags(session, tag_ids)
+    was_closed = project.status in CLOSED
     for field, value in changes.items():
         setattr(project, field, value)
-    project.updated_at = utcnow()
+    now = utcnow()
+    if project.status in CLOSED and not was_closed:
+        # Finishing or abandoning a project ticks off its open tasks. Reopening the
+        # project leaves them done.
+        session.execute(
+            update(Task)
+            .where(Task.project_id == project.id, Task.done_at.is_(None))
+            .values(done_at=now, updated_at=now)
+        )
+    project.updated_at = now
     touch(project)
     session.commit()
     return project
