@@ -96,6 +96,10 @@ export function McpSetting() {
           First give port 8099 a host port in the add-on's Network settings in Home Assistant. That
           port only serves Claude, and only with this token.
         </p>
+        <p className="mt-1 text-sm text-muted-foreground">
+          The Shelf-help integration in Home Assistant uses the same token to show the shopping
+          lists as to-do lists. It needs no host port.
+        </p>
       </div>
 
       <div className="grid gap-2">
@@ -116,7 +120,7 @@ export function McpSetting() {
           {token && <CopyButton text={token} label="Copy token" />}
           <ConfirmDialog
             title="Make a new token?"
-            description="Claude Code and Claude Desktop stop working until you update them with the new token."
+            description="Claude Code, Claude Desktop and the Home Assistant integration stop working until you update them with the new token."
             confirmLabel="Make new token"
             onConfirm={() => regenerate.mutate()}
             trigger={

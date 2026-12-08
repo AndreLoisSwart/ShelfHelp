@@ -21,6 +21,7 @@ COPY backend/alembic.ini ./
 COPY backend/migrations ./migrations
 COPY backend/app ./app
 COPY --from=frontend /app/frontend/dist /app/frontend/dist
+COPY ha/custom_components/shelf_help /app/ha/shelf_help
 COPY addon/run.sh /run.sh
 RUN chmod +x /run.sh
 CMD ["/run.sh"]

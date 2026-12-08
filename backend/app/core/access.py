@@ -2,8 +2,10 @@
 
 - Through HA Ingress: everything. Ingress requests come from the Supervisor's address
   (172.30.32.2), and HA has already logged the user in.
-- Anywhere else (the optional direct port): only /mcp, and only with the MCP token.
-  The app's pages and API are refused, so enabling the port never exposes them.
+- Anywhere else (the optional direct port, or HA itself on its internal network): only
+  /mcp and the Home Assistant to-do API (/api/todo/...), and only with the token.
+  The app's pages and the rest of the API are refused, so enabling the port never
+  exposes them.
 
 Trust is by the connection's own address, never by headers such as X-Forwarded-For,
 which a client could fake (the add-on also runs uvicorn with --no-proxy-headers).
@@ -16,6 +18,12 @@ from collections.abc import Callable
 from starlette.types import ASGIApp, Receive, Scope, Send
 
 MCP_PATH = "/mcp"
+TODO_PREFIX = "/api/todo/"  # the HA integration (ha/custom_components/shelf_help)
+
+
+def token_path(path: str) -> bool:
+    """Paths a client outside Ingress may reach, with the token."""
+    return path == MCP_PATH or path.startswith(TODO_PREFIX)
 
 
 def bearer_token(scope: Scope) -> str | None:
@@ -49,11 +57,11 @@ class AccessMiddleware:
         if client and self.is_trusted(client[0]):
             return await self.app(scope, receive, send)
 
-        if scope["path"] != MCP_PATH:
+        if not token_path(scope["path"]):
             return await _refuse(send, 403, "Only /mcp is available here. Use Shelf-help in HA.")
         token = bearer_token(scope)
         if token is None or not self.token_is_valid(token):
-            return await _refuse(send, 401, "A valid MCP token is required.", bearer=True)
+            return await _refuse(send, 401, "A valid access token is required.", bearer=True)
         await self.app(scope, receive, send)
 
 

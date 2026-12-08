@@ -1,0 +1,24 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to Shelf-help",
+        "description": "Copy the access token from Shelf-help → Settings. Keep the default URL when Shelf-help runs as an add-on on this Home Assistant.",
+        "data": { "url": "URL", "token": "Access token" }
+      },
+      "reauth_confirm": {
+        "title": "Shelf-help token changed",
+        "description": "The token was refused, probably because it was regenerated. Paste the new one from Shelf-help → Settings.",
+        "data": { "token": "Access token" }
+      }
+    },
+    "error": {
+      "cannot_connect": "Can't reach Shelf-help at that URL. Is the add-on running?",
+      "invalid_auth": "Shelf-help refused the token."
+    },
+    "abort": {
+      "already_configured": "Shelf-help is already set up.",
+      "reauth_successful": "Token updated."
+    }
+  }
+}

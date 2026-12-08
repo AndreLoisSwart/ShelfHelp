@@ -29,6 +29,7 @@ from app.modules.shopping import router as shopping
 from app.modules.shops import router as shops
 from app.modules.tags import router as tags
 from app.modules.tasks import router as tasks
+from app.modules.todo import router as todo
 
 
 def operation_id(route: APIRoute) -> str:
@@ -84,6 +85,7 @@ def create_app() -> FastAPI:
     api.include_router(app_settings.router)
     api.include_router(dashboard.router)
     api.include_router(mcp.router)
+    api.include_router(todo.router)
 
     app.include_router(api)
     app.router.routes.extend(mcp_app.routes)

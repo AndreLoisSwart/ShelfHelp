@@ -43,7 +43,8 @@ The underlying problem is that paper and loose lists get misplaced or forgotten.
 
 - Packaged as a **custom Home Assistant add-on**: one container in which FastAPI serves both the API and the built frontend.
 - Opened through **HA Ingress**, as a sidebar panel that also works in the HA companion app and is protected by HA authentication.
-- Optionally also exposed on a **direct LAN port** (8099), for Claude Code and Claude Desktop over MCP. It is **disabled by default** and enabled from the add-on's Network settings in HA. That port serves **only `/mcp`, and only with the MCP token** (Settings → Claude); the app itself is only reachable through Ingress. See `app/core/access.py`.
+- Optionally also exposed on a **direct LAN port** (8099), for Claude Code and Claude Desktop over MCP. It is **disabled by default** and enabled from the add-on's Network settings in HA. That port serves **only `/mcp` and the HA to-do API (`/api/todo/...`), and only with the token** (Settings → Claude); the app itself is only reachable through Ingress. See `app/core/access.py`.
+- **Shopping lists in HA's To-do panel:** the add-on maps HA's config folder and, on every start, copies its integration (`ha/custom_components/shelf_help`) into `custom_components`. Set up once in HA (Settings → Devices & services → Add → Shelf-help, with the token). It shows one to-do list per zone plus "Unassigned", polled every 30 s over HA's internal network (`http://local-shelf-help:8099`, no host port needed). Shelf-help stays the only copy: ticking or deleting an item marks it bought ("Got it"), renaming renames it, and adding one creates a need-to-get item in that zone, in the inbox. After an update that changes the integration, HA needs a restart.
 - **Ingress base path:** HA strips its prefix and sends it in `X-Ingress-Path`. When serving `index.html`, the backend injects it as a `<base>` tag and as `window.__BASE_PATH__`, which the frontend uses for the router basename and API URLs.
 - **Remote access is through the existing VPN tunnel.** Nothing is exposed to the internet.
 - **Data lives in `/data`** (database plus `/data/attachments/`), so it is included in HA backups. The add-on uses **cold backups**: HA stops it for a few seconds while backing up, so the SQLite file is never copied mid-write.
@@ -76,6 +77,7 @@ The underlying problem is that paper and loose lists get misplaced or forgotten.
 │  │     ├─ mcp/            # MCP server, its token and token API
 │  │     ├─ search/
 │  │     ├─ shopping/       # computed shopping list, no tables
+│  │     ├─ todo/           # the shopping list for the HA integration
 │  │     ├─ dashboard/      # computed dashboard, no tables
 │  │     ├─ settings/       # app-wide preferences (single row)
 │  │     └─ owners.py       # shared owner rules for links and attachments
@@ -88,7 +90,8 @@ The underlying problem is that paper and loose lists get misplaced or forgotten.
 │     ├─ components/        # shared reusable UI
 │     ├─ lib/               # shared non-UI code, e.g. base path
 │     └─ features/          # mirrors backend modules, plus dashboard, shopping and settings
-└─ addon/                   # files copied into the add-on image, e.g. run script
+├─ addon/                   # files copied into the add-on image, e.g. run script
+└─ ha/custom_components/shelf_help/  # HA integration, installed by the add-on
 ```
 
 ## Conventions

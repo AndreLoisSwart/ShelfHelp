@@ -54,7 +54,8 @@ Notes:
 - `npm run gen:api` exports the spec to `frontend/openapi.json` and regenerates `frontend/src/api/generated/`. Both are committed; never edit them by hand.
 - Add shadcn components with `cd frontend && npx shadcn@latest add <name>`.
 - The backend reads `frontend/dist/index.html` once at startup: restart it after rebuilding the frontend, or the page asks for old asset files and loads blank.
-- Access (`app/core/access.py`): requests from `SHELF_TRUSTED_CLIENTS` (HA's Ingress gateway in the add-on; also loopback in dev) reach everything. Anything else reaches only `/mcp`, with the token from `.data/mcp-token`. Tests act as trusted unless they set another client address.
+- Access (`app/core/access.py`): requests from `SHELF_TRUSTED_CLIENTS` (HA's Ingress gateway in the add-on; also loopback in dev) reach everything. Anything else reaches only `/mcp` and the HA to-do API (`/api/todo/...`), with the token from `.data/mcp-token`. Tests act as trusted unless they set another client address.
+- The HA integration lives in `ha/custom_components/shelf_help/`; the add-on copies it into HA's `custom_components` on start (`addon/run.sh`). Bump its `manifest.json` version along with `config.yaml`.
 - The Ingress stand-in answers 502 when the backend is down, as HA does, so the connection banner can be tested by stopping the backend.
 
 **Deploying:** the repo root is the add-on folder (`config.yaml` and `Dockerfile` live there). Clone it into `/addons` on HAOS, then install it from Settings → Add-ons → Add-on store → Local add-ons. To update, pull, bump `version` in `config.yaml`, and rebuild from the add-on page.

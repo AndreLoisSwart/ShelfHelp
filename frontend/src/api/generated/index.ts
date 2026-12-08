@@ -14,3 +14,4 @@ export * from './shopping/shopping';
 export * from './shops/shops';
 export * from './tags/tags';
 export * from './tasks/tasks';
+export * from './todo/todo';

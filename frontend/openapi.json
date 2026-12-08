@@ -2367,6 +2367,131 @@
           }
         }
       }
+    },
+    "/api/todo/lists": {
+      "get": {
+        "tags": [
+          "todo"
+        ],
+        "summary": "List Todo Lists",
+        "description": "The shopping list per zone, as HA to-do lists. zone_id 0 is \"Unassigned\".",
+        "operationId": "list_todo_lists",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TodoList"
+                  },
+                  "type": "array",
+                  "title": "Response List Todo Lists"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/todo/lists/{zone_id}/items": {
+      "post": {
+        "tags": [
+          "todo"
+        ],
+        "summary": "Add Todo Item",
+        "description": "Adds a need-to-get item to the zone (0: no location), in the inbox for sorting.",
+        "operationId": "add_todo_item",
+        "parameters": [
+          {
+            "name": "zone_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Zone Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TodoItemCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodoItem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/todo/items/{item_id}": {
+      "patch": {
+        "tags": [
+          "todo"
+        ],
+        "summary": "Update Todo Item",
+        "description": "Renames the item, or with done=true marks it bought (\"have\").",
+        "operationId": "update_todo_item",
+        "parameters": [
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Item Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TodoItemUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -4631,6 +4756,102 @@
         "type": "object",
         "title": "TaskUpdate",
         "description": "Only the fields sent are changed. project_id: null makes it standalone.\ndone: true ticks it off, false reopens it."
+      },
+      "TodoItem": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "description"
+        ],
+        "title": "TodoItem"
+      },
+      "TodoItemCreate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "TodoItemCreate"
+      },
+      "TodoItemUpdate": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "done": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Done"
+          }
+        },
+        "type": "object",
+        "title": "TodoItemUpdate",
+        "description": "Only the fields sent are changed. done=true means bought: the item becomes \"have\"."
+      },
+      "TodoList": {
+        "properties": {
+          "zone_id": {
+            "type": "integer",
+            "title": "Zone Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TodoItem"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "zone_id",
+          "name",
+          "items"
+        ],
+        "title": "TodoList",
+        "description": "One zone's shopping list. zone_id 0 is \"Unassigned\": items without a location."
       },
       "ValidationError": {
         "properties": {

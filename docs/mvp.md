@@ -48,6 +48,7 @@ Details for each area live in `data-model.md` and `pages.md`. This file defines 
 - [x] Project readiness
 - [x] Shopping page grouped by top-level location, with "Got it"
 - [x] Shopping filter by shop, across zones (v1.2.0)
+- [x] Shopping lists in HA's To-do panel, one per zone (v1.4.0)
 - [x] Dashboard: active projects and next steps (tick off or add inline), running low, stale projects
 
 **Platform**
@@ -84,6 +85,8 @@ Decided: location tags are copied to items (on create and on move, add only), in
 Decided: shops are their own list, many per item, managed in Settings. Filtering the shopping list by a shop spans all zones and keeps items with no shop set in their own section (2026-11-06). Prices and per-shop product links are left out.
 
 Decided: tasks replace the free-text next step (2026-11-16). A task is a title, an optional description, linked items and tags, in a project or standalone, done or not. The next step is the project's first open task, computed, so it can't go out of date. Existing next steps became each project's first task. Done tasks are kept and shown collapsed. Due dates, subtasks and an in-progress state are left out.
+
+Decided: HA's own Shopping List is replaced, not synced (2026-12-08). A custom integration, installed by the add-on, shows each zone's shopping list (plus "Unassigned") as a HA to-do list read live from Shelf-help, so there is one list. Ticking or deleting marks the item bought; adding creates a need-to-get item in the inbox. It uses the same token as MCP. AppDaemon was ruled out: it can't create real to-do entities. Voice setup is left for later.
 
 Decided: stale projects default to 3 weeks, changeable in Settings (step 9).
 
