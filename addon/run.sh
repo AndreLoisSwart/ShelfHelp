@@ -6,7 +6,7 @@ cd /app/backend
 # at its next restart. Skipped when HA's config isn't mapped (local image tests).
 if [ -d /homeassistant ]; then
   target=/homeassistant/custom_components/shelf_help
-  if ! diff -rq /app/ha/shelf_help "$target" >/dev/null 2>&1; then
+  if ! diff -rq -x __pycache__ /app/ha/shelf_help "$target" >/dev/null 2>&1; then
     mkdir -p /homeassistant/custom_components
     rm -rf "$target"
     cp -r /app/ha/shelf_help "$target"
