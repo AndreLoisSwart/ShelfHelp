@@ -20,6 +20,19 @@ def match_query(q: str) -> str | None:
     return " ".join(f'"{word}"*' for word in words) or None
 
 
+def matching_ids(session: Session, kind: str, q: str) -> list[int] | None:
+    """Ids of the records of one kind that search would find for q, unranked and
+    without the limit. None when q has no words to match."""
+    match = match_query(q)
+    if match is None:
+        return None
+    rows = session.execute(
+        text(f"SELECT record_id FROM {TABLE} WHERE {TABLE} MATCH :match AND kind = :kind"),
+        {"match": match, "kind": kind},
+    )
+    return [row[0] for row in rows]
+
+
 def _hits(
     session: Session, kind: str, table: str, match: str, extra: tuple[str, str] | None = None
 ) -> list[dict]:

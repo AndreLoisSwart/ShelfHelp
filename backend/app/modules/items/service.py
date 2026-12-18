@@ -10,6 +10,7 @@ from app.modules.items.schemas import ItemCreate, ItemProjectOut, ItemUpdate, Pr
 from app.modules.locations import service as locations
 from app.modules.projects import service as projects
 from app.modules.projects.models import Project, ProjectItem
+from app.modules.search import service as search
 from app.modules.shops import service as shops
 from app.modules.tags import service as tags
 from app.modules.tags.models import Tag
@@ -27,8 +28,14 @@ def list_items(
     location_id: int | None = None,
     statuses: list[ItemStatus] | None = None,
     tag_ids: list[int] | None = None,
+    q: str | None = None,
 ) -> list[Item]:
     query = select(Item).order_by(func.lower(Item.name))
+    if q:
+        # The same matching as search (each word a prefix), but every hit, not the top few.
+        found = search.matching_ids(session, "item", q)
+        if found is not None:
+            query = query.where(Item.id.in_(found))
     if location_id is not None:
         # Includes everything stored in sub-locations.
         query = query.where(Item.location_id.in_(locations.descendant_ids(session, location_id)))

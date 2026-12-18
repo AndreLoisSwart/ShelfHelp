@@ -10,4 +10,5 @@ export type ListItemsParams = {
   location_id?: number | null;
   status?: ItemStatus[] | null;
   tag_id?: number[] | null;
+  q?: string | null;
 };

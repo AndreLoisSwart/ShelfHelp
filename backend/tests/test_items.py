@@ -97,3 +97,16 @@ def test_filters(api):
     assert ids(api.get(f"/api/items?tag_id={wood}").json()) == ids([glue])
     combined = api.get(f"/api/items?location_id={workshop}&status=have").json()
     assert ids(combined) == ids([saw])
+
+
+def test_text_filter_matches_like_search_without_a_limit(api):
+    # More matches than the search palette shows (5), all equally good.
+    values = ("1K", "2.2K", "4.7K", "10K", "18R", "240R", "750R")
+    resistors = [make(api, f"Resistor {value}") for value in values]
+    other = make(api, "Saw blade", description="for the resistor-free saw")
+    found = ids(api.get("/api/items", params={"q": "resistor"}).json())
+    assert set(found) == set(ids(resistors)) | {other["id"]}  # descriptions count too
+    assert ids(api.get("/api/items", params={"q": "resis 4.7"}).json()) == ids([resistors[2]])
+    # Combines with the other filters, and no words means no text filter.
+    assert ids(api.get("/api/items", params={"q": "resistor", "status": "need"}).json()) == []
+    assert len(api.get("/api/items", params={"q": "  ?! "}).json()) == len(resistors) + 1

@@ -80,6 +80,7 @@ export const getListItemsUrl = (params?: ListItemsParams,) => {
 
 /**
  * location_id includes sub-locations. Several status or tag_id values match any of them.
+ * q matches names and descriptions as search does: every word, each as a prefix.
  * @summary List Items
  */
 export const listItems = async (params?: ListItemsParams, options?: Parameters<typeof apiFetch>[1]): Promise<ItemSummary[]> => {

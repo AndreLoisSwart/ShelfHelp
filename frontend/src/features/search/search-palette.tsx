@@ -1,5 +1,5 @@
 import { keepPreviousData } from '@tanstack/react-query'
-import { FolderKanban, Inbox, ListTodo, NotebookPen, Package, Plus } from 'lucide-react'
+import { ArrowRight, FolderKanban, Inbox, ListTodo, NotebookPen, Package, Plus } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { useSearch } from '@/api/generated/search/search'
@@ -18,6 +18,9 @@ import { useQuickAdd } from '@/features/inbox/use-quick-add'
 import type { Status } from '@/lib/statuses'
 import { useBackToClose } from '@/lib/use-back-to-close'
 import { splitMarks } from './marks'
+
+/** The most hits the search API returns per group: a full group may have more. */
+const GROUP_LIMIT = 5
 
 const PAGES = [
   home,
@@ -165,6 +168,16 @@ export function SearchPalette({ open, onOpenChange }: Props) {
                           onSelect={() => go(`/${key}/${hit.id}`)}
                         />
                       ))}
+                      {key === 'items' && hits.length >= GROUP_LIMIT && (
+                        <CommandItem
+                          value="items-all"
+                          onSelect={() => go(`/items?${new URLSearchParams({ q })}`)}
+                          className="text-muted-foreground"
+                        >
+                          <ArrowRight />
+                          Show all matching items
+                        </CommandItem>
+                      )}
                     </CommandGroup>
                   ),
               )}

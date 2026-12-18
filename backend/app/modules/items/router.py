@@ -22,9 +22,11 @@ def list_items(
     location_id: int | None = None,
     status: Annotated[list[ItemStatus] | None, Query()] = None,
     tag_id: Annotated[list[int] | None, Query()] = None,
+    q: Annotated[str | None, Query(max_length=200)] = None,
 ) -> list[ItemSummary]:
-    """location_id includes sub-locations. Several status or tag_id values match any of them."""
-    items = service.list_items(session, location_id, status, tag_id)
+    """location_id includes sub-locations. Several status or tag_id values match any of them.
+    q matches names and descriptions as search does: every word, each as a prefix."""
+    items = service.list_items(session, location_id, status, tag_id, q)
     return [ItemSummary.model_validate(item) for item in items]
 
 

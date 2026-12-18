@@ -393,10 +393,13 @@ def build_server(open_session: SessionOpener) -> MCPServer:
         location_id: int | None = None,
         status: list[ItemStatus] | None = None,
         tag_ids: list[int] | None = None,
+        q: str | None = None,
     ) -> list[ItemSummary]:
-        """Items by name. location_id includes its sub-locations. Filters match any value."""
+        """Items by name. location_id includes its sub-locations. Filters match any value.
+        q keeps items whose name or description has every word (each as a prefix), like
+        search but with no limit on how many come back."""
         with open_session() as session:
-            return items.list_items(session, location_id, status, tag_ids)
+            return items.list_items(session, location_id, status, tag_ids, q)
 
     @tool(READ)
     def get_item(item_id: int) -> ItemContext:

@@ -1,4 +1,5 @@
-import { Package, Plus, X } from 'lucide-react'
+import { Package, Plus, Search, X } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { useListItems } from '@/api/generated/items/items'
 import type { ItemStatus } from '@/api/generated/model'
@@ -8,6 +9,7 @@ import { EntityPicker } from '@/components/entity-picker'
 import { FilterBar } from '@/components/filter-bar'
 import { PageHeader } from '@/components/page-header'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useLocationTree } from '@/features/locations/location-tree'
 import { LocationTreeSelect } from '@/features/locations/location-tree-select'
@@ -25,19 +27,58 @@ const newItemButton = (
   </Button>
 )
 
+/** Text filter that writes to the URL a moment after typing stops. */
+function TextFilter({ value, onChange }: { value: string; onChange: (text: string) => void }) {
+  const [text, setText] = useState(value)
+  const [shown, setShown] = useState(value)
+  // The URL changed elsewhere (Clear, or search's "Show all"): show its text.
+  if (value !== shown) {
+    setShown(value)
+    setText(value)
+  }
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useEffect(() => () => clearTimeout(timer.current), [])
+
+  return (
+    <div className="relative w-full sm:w-56">
+      <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+      <Input
+        type="search"
+        value={text}
+        onChange={(event) => {
+          const next = event.target.value
+          setText(next)
+          clearTimeout(timer.current)
+          timer.current = setTimeout(() => onChange(next.trim()), 200)
+        }}
+        placeholder="Filter by name…"
+        aria-label="Filter by name"
+        maxLength={200}
+        className="pl-8"
+      />
+    </div>
+  )
+}
+
 export function ItemsPage() {
   // Filters live in the URL, so they survive going back from an item.
   const [params, setParams] = useSearchParams()
   const locationId = params.has('location') ? Number(params.get('location')) : undefined
   const statuses = params.getAll('status') as ItemStatus[]
   const tagId = params.has('tag') ? Number(params.get('tag')) : undefined
-  const filtered = locationId !== undefined || statuses.length > 0 || tagId !== undefined
+  const q = params.get('q') ?? ''
+  const filtered = locationId !== undefined || statuses.length > 0 || tagId !== undefined || !!q
 
   const setFilter = (key: string, values: (string | number)[]) => {
-    const next = new URLSearchParams(params)
-    next.delete(key)
-    values.forEach((value) => next.append(key, String(value)))
-    setParams(next, { replace: true })
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current)
+        next.delete(key)
+        values.forEach((value) => next.append(key, String(value)))
+        return next
+      },
+      { replace: true },
+    )
   }
 
   const {
@@ -49,6 +90,7 @@ export function ItemsPage() {
     location_id: locationId,
     status: statuses.length ? statuses : undefined,
     tag_id: tagId !== undefined ? [tagId] : undefined,
+    q: q || undefined,
   })
   const { data: tags = [] } = useListTags()
   const { byId: locations } = useLocationTree()
@@ -58,6 +100,7 @@ export function ItemsPage() {
       <PageHeader title="Items" actions={<NewItemDialog trigger={newItemButton} />} />
 
       <FilterBar>
+        <TextFilter value={q} onChange={(text) => setFilter('q', text ? [text] : [])} />
         <LocationTreeSelect
           value={locationId ?? null}
           onChange={(id) => setFilter('location', id === null ? [] : [id])}

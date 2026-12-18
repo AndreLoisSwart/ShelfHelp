@@ -283,7 +283,7 @@
           "items"
         ],
         "summary": "List Items",
-        "description": "location_id includes sub-locations. Several status or tag_id values match any of them.",
+        "description": "location_id includes sub-locations. Several status or tag_id values match any of them.\nq matches names and descriptions as search does: every word, each as a prefix.",
         "operationId": "list_items",
         "parameters": [
           {
@@ -338,6 +338,23 @@
                 }
               ],
               "title": "Tag Id"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
             }
           }
         ],
