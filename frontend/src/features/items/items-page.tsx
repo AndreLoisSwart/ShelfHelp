@@ -15,7 +15,7 @@ import { useLocationTree } from '@/features/locations/location-tree'
 import { LocationTreeSelect } from '@/features/locations/location-tree-select'
 import { STATUS_ACTIVE_TONES, ITEM_STATUS_LABELS, ITEM_STATUSES } from '@/lib/statuses'
 import { ItemRow } from './item-row'
-import { nestItems } from './item-tree'
+import { nestItems, visibleRows } from './item-tree'
 import { NewItemDialog } from './new-item-dialog'
 import { LoadError } from '@/components/load-error'
 import { ListSkeleton } from '@/components/loading'
@@ -60,6 +60,34 @@ function TextFilter({ value, onChange }: { value: string; onChange: (text: strin
   )
 }
 
+const EXPANDED_KEY = 'shelf-help:items-expanded'
+
+/**
+ * Which parent items are expanded. Kept for the browser tab, so coming back from an item
+ * keeps them open, while a new visit starts with everything collapsed.
+ */
+function useExpanded() {
+  const [expanded, setExpanded] = useState<ReadonlySet<number>>(() => {
+    try {
+      const stored: unknown = JSON.parse(sessionStorage.getItem(EXPANDED_KEY) ?? '[]')
+      return new Set(Array.isArray(stored) ? stored.filter(Number.isInteger) : [])
+    } catch {
+      return new Set()
+    }
+  })
+  const toggle = (id: number) => {
+    const next = new Set(expanded)
+    if (!next.delete(id)) next.add(id)
+    setExpanded(next)
+    try {
+      sessionStorage.setItem(EXPANDED_KEY, JSON.stringify([...next]))
+    } catch {
+      // Storage can be unavailable, e.g. in private browsing. Keep it for this visit.
+    }
+  }
+  return [expanded, toggle] as const
+}
+
 export function ItemsPage() {
   // Filters live in the URL, so they survive going back from an item.
   const [params, setParams] = useSearchParams()
@@ -94,6 +122,11 @@ export function ItemsPage() {
   })
   const { data: tags = [] } = useListTags()
   const { byId: locations } = useLocationTree()
+  const [expanded, toggle] = useExpanded()
+  const nested = items ? nestItems(items) : []
+  // While filtering by text, show every match rather than hiding some under a parent.
+  const rows = q ? nested : visibleRows(nested, expanded)
+  const gutter = !q && nested.some((row) => row.childCount > 0)
 
   return (
     <>
@@ -145,11 +178,21 @@ export function ItemsPage() {
         <LoadError what="items" error={error} onRetry={refetch} />
       ) : items?.length ? (
         <div className="-mx-3 divide-y">
-          {nestItems(items).map(({ item, depth }) => (
+          {rows.map(({ item, depth, childCount }) => (
             <ItemRow
               key={item.id}
               item={item}
               depth={depth}
+              gutter={gutter}
+              expander={
+                gutter && childCount > 0
+                  ? {
+                      count: childCount,
+                      open: expanded.has(item.id),
+                      onToggle: () => toggle(item.id),
+                    }
+                  : undefined
+              }
               locationPath={
                 item.location_id == null ? undefined : locations.get(item.location_id)?.path
               }
