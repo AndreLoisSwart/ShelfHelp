@@ -9,6 +9,10 @@ class ShelfHelpError(Exception):
     """Shelf-help could not be reached, or refused the request."""
 
 
+class ShelfHelpUnreachableError(ShelfHelpError):
+    """Shelf-help gave no answer: it is stopped, starting, or off the network."""
+
+
 class ShelfHelpAuthError(ShelfHelpError):
     """The token was refused."""
 
@@ -34,7 +38,7 @@ class ShelfHelpClient:
                     raise ShelfHelpError(f"{method} {path}: {res.status} {await res.text()}")
                 return await res.json() if res.status != 204 else None
         except (aiohttp.ClientError, TimeoutError) as err:
-            raise ShelfHelpError(f"Can't reach Shelf-help: {err}") from err
+            raise ShelfHelpUnreachableError(f"Can't reach Shelf-help: {err}") from err
 
     async def get_lists(self) -> list[dict[str, Any]]:
         """[{zone_id, name, items: [{id, name, description}]}]; zone_id 0 is "Unassigned"."""
