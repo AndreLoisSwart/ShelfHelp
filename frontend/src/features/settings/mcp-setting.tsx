@@ -41,7 +41,7 @@ function Snippet({
   shown: boolean
 }) {
   return (
-    <div className="grid gap-2">
+    <div className="grid grid-cols-1 gap-2">
       <div className="flex items-center justify-between gap-2">
         <h3 className="text-sm font-medium">{title}</h3>
         <CopyButton text={text} label={`Copy ${title}`} />
@@ -88,7 +88,7 @@ export function McpSetting() {
   )
 
   return (
-    <section className="grid gap-4">
+    <section className="grid grid-cols-1 gap-4">
       <div>
         <h2 className="text-lg font-semibold">Claude (MCP)</h2>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -102,7 +102,7 @@ export function McpSetting() {
         </p>
       </div>
 
-      <div className="grid gap-2">
+      <div className="grid grid-cols-1 gap-2">
         <Label>Token</Label>
         <div className="flex flex-wrap items-center gap-2">
           <code className="min-w-0 flex-1 truncate rounded-md bg-muted px-3 py-2 text-xs">
@@ -133,12 +133,12 @@ export function McpSetting() {
         </div>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-[1fr_7rem]">
-        <div className="grid gap-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_7rem]">
+        <div className="grid grid-cols-1 gap-2">
           <Label htmlFor="mcp-host">Home Assistant address</Label>
           <Input id="mcp-host" value={host} onChange={(e) => setHost(e.target.value)} />
         </div>
-        <div className="grid gap-2">
+        <div className="grid grid-cols-1 gap-2">
           <Label htmlFor="mcp-port">Host port</Label>
           <Input
             id="mcp-port"

@@ -1,27 +1,24 @@
 import type { ReactNode } from 'react'
-import { useSearchParams } from 'react-router'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
 export type DetailTab = { value: string; label: string; content: ReactNode }
 
-/** A detail page header followed by tabs. The open tab is kept in the URL (?tab=). */
-export function DetailLayout({ header, tabs }: { header: ReactNode; tabs: DetailTab[] }) {
-  const [params, setParams] = useSearchParams()
-  const requested = params.get('tab')
-  const current = tabs.some((tab) => tab.value === requested) ? requested! : tabs[0].value
+type Props = {
+  header: ReactNode
+  tabs: DetailTab[]
+  /** The open tab. The first one when it isn't given or doesn't exist. */
+  tab?: string
+  onTabChange: (tab: string) => void
+}
 
-  const select = (value: string) => {
-    const next = new URLSearchParams(params)
-    if (value === tabs[0].value) next.delete('tab')
-    else next.set('tab', value)
-    setParams(next, { replace: true })
-  }
-
+/** A detail page header followed by tabs. */
+export function DetailLayout({ header, tabs, tab, onTabChange }: Props) {
+  const current = tabs.some(({ value }) => value === tab) ? tab : tabs[0].value
   return (
     <>
       {header}
-      <Tabs value={current} onValueChange={select} className="mt-8">
-        <TabsList>
+      <Tabs value={current} onValueChange={onTabChange} className="mt-8">
+        <TabsList className="h-auto! max-w-full flex-wrap justify-start">
           {tabs.map((tab) => (
             <TabsTrigger key={tab.value} value={tab.value}>
               {tab.label}

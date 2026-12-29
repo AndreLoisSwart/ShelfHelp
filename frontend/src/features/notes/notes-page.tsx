@@ -13,7 +13,7 @@ import { NoNotesYet, NotesList } from './notes-list'
 const NO_PROJECT = 0
 
 const newNoteButton = (
-  <Button>
+  <Button variant="outline">
     <Plus />
     New note
   </Button>

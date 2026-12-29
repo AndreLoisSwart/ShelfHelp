@@ -24,6 +24,7 @@ import { Button } from '@/components/ui/button'
 import { ItemStatusToggle } from '@/features/items/item-status-toggle'
 import { LocationTreeSelect } from '@/features/locations/location-tree-select'
 import { ProjectStatusToggle } from '@/features/projects/project-status-toggle'
+import { RecordLink } from '@/features/quick-look/record-link'
 import { ShopEditor } from '@/features/shops/shop-editor'
 import { TagEditor } from '@/features/tags/tag-editor'
 import { errorMessage } from '@/api/fetcher'
@@ -40,15 +41,13 @@ function done(name: string, save: Save<{ in_inbox: boolean }>) {
   )
 }
 
-type CardProps = { title: string; to: string; onDone: () => void; children: ReactNode }
+type CardProps = { title: ReactNode; onDone: () => void; children: ReactNode }
 
-function InboxCard({ title, to, onDone, children }: CardProps) {
+function InboxCard({ title, onDone, children }: CardProps) {
   return (
-    <li className="grid gap-3 rounded-lg border p-4">
+    <li className="grid grid-cols-1 gap-3 rounded-lg border p-4">
       <div className="flex items-start gap-2">
-        <Link to={to} className="min-w-0 pt-1 font-medium break-words hover:underline">
-          {title}
-        </Link>
+        <div className="min-w-0 pt-1 font-medium break-words [&_a]:hover:underline">{title}</div>
         <Button size="sm" variant="outline" className="ml-auto shrink-0" onClick={onDone}>
           Done
         </Button>
@@ -60,7 +59,7 @@ function InboxCard({ title, to, onDone, children }: CardProps) {
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="grid gap-1.5 sm:grid-cols-[5.5rem_1fr] sm:items-center sm:gap-3">
+    <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-[5.5rem_1fr] sm:items-center sm:gap-3">
       <span className="text-xs text-muted-foreground">{label}</span>
       <div className="min-w-0">{children}</div>
     </div>
@@ -69,7 +68,10 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 
 function ItemCard({ item, save }: { item: ItemSummary; save: Save<ItemUpdate> }) {
   return (
-    <InboxCard title={item.name} to={`/items/${item.id}`} onDone={() => done(item.name, save)}>
+    <InboxCard
+      title={<RecordLink record={{ kind: 'item', id: item.id }}>{item.name}</RecordLink>}
+      onDone={() => done(item.name, save)}
+    >
       <Field label="Status">
         <ItemStatusToggle value={item.status} onChange={(status) => save({ status })} />
       </Field>
@@ -94,8 +96,7 @@ function ItemCard({ item, save }: { item: ItemSummary; save: Save<ItemUpdate> })
 function ProjectCard({ project, save }: { project: ProjectSummary; save: Save<ProjectUpdate> }) {
   return (
     <InboxCard
-      title={project.name}
-      to={`/projects/${project.id}`}
+      title={<RecordLink record={{ kind: 'project', id: project.id }}>{project.name}</RecordLink>}
       onDone={() => done(project.name, save)}
     >
       <Field label="Status">
@@ -112,7 +113,10 @@ type TaskCardProps = { task: TaskSummary; projects: ProjectSummary[]; save: Save
 
 function TaskCard({ task, projects, save }: TaskCardProps) {
   return (
-    <InboxCard title={task.title} to={`/tasks/${task.id}`} onDone={() => done(task.title, save)}>
+    <InboxCard
+      title={<RecordLink record={{ kind: 'task', id: task.id }}>{task.title}</RecordLink>}
+      onDone={() => done(task.title, save)}
+    >
       <Field label="Project">
         <EntityPicker
           options={projects.map((p) => ({ id: p.id, label: p.name }))}
@@ -135,7 +139,10 @@ type NoteCardProps = { note: NoteSummary; projects: ProjectSummary[]; save: Save
 
 function NoteCard({ note, projects, save }: NoteCardProps) {
   return (
-    <InboxCard title={note.title} to={`/notes/${note.id}`} onDone={() => done(note.title, save)}>
+    <InboxCard
+      title={<Link to={`/notes/${note.id}`}>{note.title}</Link>}
+      onDone={() => done(note.title, save)}
+    >
       {note.excerpt && <p className="line-clamp-2 text-sm text-muted-foreground">{note.excerpt}</p>}
       <Field label="Project">
         <EntityPicker
@@ -163,11 +170,11 @@ function Section({
 }) {
   if (count === 0) return null
   return (
-    <section className="grid gap-3">
+    <section className="grid grid-cols-1 gap-3">
       <h2 className="text-sm font-medium">
         {title} <span className="text-muted-foreground tabular-nums">{count}</span>
       </h2>
-      <ul className="grid gap-3">{children}</ul>
+      <ul className="grid grid-cols-1 gap-3">{children}</ul>
     </section>
   )
 }
@@ -224,7 +231,7 @@ export function InboxPage() {
           </Button>
         </EmptyState>
       ) : (
-        <div className="grid gap-8">
+        <div className="grid grid-cols-1 gap-8">
           <Section title="Items" count={inbox.items.length}>
             {inbox.items.map((item) => (
               <ItemCard

@@ -11,9 +11,10 @@ import { StatusBadge } from '@/components/status-badge'
 import { Button } from '@/components/ui/button'
 import { ItemRow } from '@/features/items/item-row'
 import { useLocationTree } from '@/features/locations/location-tree'
-import { daysAsWeeks, durationSince, timeAgo } from '@/lib/format'
-import { cn } from '@/lib/utils'
+import { daysAsWeeks, durationSince } from '@/lib/format'
 import { useQuickAdd } from '@/features/inbox/use-quick-add'
+import { QuietFor } from '@/features/projects/quiet-for'
+import { QuickLookButton } from '@/features/quick-look/quick-look-button'
 import { NextStep } from '@/features/tasks/next-step'
 import { CardsSkeleton } from '@/components/loading'
 
@@ -56,11 +57,22 @@ function Quiet({ children }: { children: ReactNode }) {
 /** Like ProjectCard, but the next step is ticked off (or added) right here. */
 function ActiveProjectCard({ project, stale }: { project: ProjectSummary; stale: boolean }) {
   return (
-    <div className="rounded-lg border bg-card p-3 text-card-foreground">
-      <Link to={`/projects/${project.id}`} className="leading-snug font-medium hover:underline">
-        {project.name}
-      </Link>
-      <div className="mt-2 text-sm">
+    <div className="group/card flex flex-col rounded-lg border bg-card p-3 text-card-foreground">
+      <div className="flex items-start gap-2">
+        <Link
+          to={`/projects/${project.id}`}
+          title={project.name}
+          className="mr-auto line-clamp-2 min-w-0 leading-snug font-medium wrap-anywhere hover:underline"
+        >
+          {project.name}
+        </Link>
+        <QuickLookButton
+          record={{ kind: 'project', id: project.id }}
+          name={project.name}
+          className="-my-1 -mr-1"
+        />
+      </div>
+      <div className="mt-2 mb-auto text-sm">
         <NextStep projectId={project.id} projectName={project.name} nextTask={project.next_task} />
         {project.task_counts.open > 1 && (
           <Link
@@ -71,10 +83,12 @@ function ActiveProjectCard({ project, stale }: { project: ProjectSummary; stale:
           </Link>
         )}
       </div>
-      <ReadinessBar readiness={project.readiness} className="mt-2" />
-      <p className={cn('mt-2 text-xs text-muted-foreground', stale && 'text-status-orange')}>
-        Touched {timeAgo(project.last_touched_at)}
-      </p>
+      <ReadinessBar readiness={project.readiness} className="mt-3" />
+      {stale && (
+        <p className="mt-2 leading-none">
+          <QuietFor since={project.last_touched_at} />
+        </p>
+      )}
     </div>
   )
 }
@@ -94,7 +108,7 @@ function ActiveProjects({ dashboard }: { dashboard: Dashboard }) {
           </Button>
         </EmptyState>
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {dashboard.active.map((project) => (
             <ActiveProjectCard key={project.id} project={project} stale={stale.has(project.id)} />
           ))}
@@ -143,7 +157,9 @@ function StaleRow({ project }: { project: StaleProject }) {
         to={`/projects/${project.id}`}
         className="-mx-3 flex items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-muted/60"
       >
-        <span className="min-w-0 truncate">{project.name}</span>
+        <span title={project.name} className="line-clamp-2 min-w-0 wrap-anywhere">
+          {project.name}
+        </span>
         {project.status === 'paused' && <StatusBadge status={project.status} />}
         <span className="ml-auto shrink-0 text-xs text-status-orange tabular-nums">
           {durationSince(project.last_touched_at)}
@@ -228,10 +244,10 @@ export function DashboardPage() {
   return (
     <>
       {header}
-      <div className="grid gap-10">
+      <div className="grid grid-cols-1 gap-10">
         <GettingStarted />
         <ActiveProjects dashboard={dashboard} />
-        <div className="grid gap-10 md:grid-cols-2 md:gap-8">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-2 md:gap-8">
           <RunningLow dashboard={dashboard} />
           <Stale dashboard={dashboard} />
         </div>

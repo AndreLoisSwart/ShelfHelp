@@ -9,6 +9,23 @@
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <title>Shelf-help</title>
+    <!-- The theme before the first paint; src/lib/theme.ts takes over from here. -->
+    <script>
+      ;(function () {
+        var named = ['gold', 'walnut', 'harbour', 'pine']
+        var theme = null
+        try {
+          theme = localStorage.getItem('shelf-help:theme')
+        } catch (e) {}
+        if (named.indexOf(theme) < 0) theme = 'auto'
+        var dark = theme !== 'auto' || matchMedia('(prefers-color-scheme: dark)').matches
+        var root = document.documentElement
+        root.dataset.theme = theme
+        root.classList.toggle('dark', dark)
+        // Until the stylesheet arrives, so the blank page isn't the other colour.
+        root.style.colorScheme = dark ? 'dark' : 'light'
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -6,6 +6,7 @@ import { ShopManager } from '@/features/shops/shop-manager'
 import { TagManager } from '@/features/tags/tag-manager'
 import { McpSetting } from './mcp-setting'
 import { StaleSetting } from './stale-setting'
+import { ThemeSetting } from './theme-setting'
 
 function SystemStatus() {
   const { data, error, isPending } = useGetHealth()
@@ -26,7 +27,9 @@ export function SettingsPage() {
   return (
     <>
       <PageHeader title="Settings" />
-      <div className="grid gap-8">
+      <div className="grid grid-cols-1 gap-8">
+        <ThemeSetting />
+        <Separator />
         <LocationTreeEditor />
         <Separator />
         <TagManager />

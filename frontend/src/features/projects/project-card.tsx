@@ -1,10 +1,14 @@
+import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router'
 import type { ProjectSummary } from '@/api/generated/model'
+import { useGetSettings } from '@/api/generated/settings/settings'
 import { ReadinessBar } from '@/components/readiness-bar'
 import { StatusBadge } from '@/components/status-badge'
 import { TagChips } from '@/components/tag-chips'
-import { timeAgo } from '@/lib/format'
+import { QuickLookButton } from '@/features/quick-look/quick-look-button'
 import { cn } from '@/lib/utils'
+import { hasGoneQuiet } from './gone-quiet'
+import { QuietFor } from './quiet-for'
 
 type Props = {
   project: ProjectSummary
@@ -14,31 +18,49 @@ type Props = {
 }
 
 export function ProjectCard({ project, showStatus = true, className }: Props) {
+  const { data: settings } = useGetSettings()
+  const quiet = settings !== undefined && hasGoneQuiet(project, settings.stale_after_days)
   return (
-    <Link
-      to={`/projects/${project.id}`}
+    <div
       className={cn(
-        'block rounded-lg border bg-card p-3 text-card-foreground transition-colors hover:border-ring/60',
+        'group/card relative rounded-lg border bg-card p-3 text-card-foreground transition-colors hover:border-ring/60',
         className,
       )}
     >
-      <div className="flex items-start justify-between gap-2">
-        <h3 className="leading-snug font-medium">{project.name}</h3>
+      <div className="flex items-start gap-2">
+        <h3 className="mr-auto line-clamp-2 min-w-0 leading-snug font-medium wrap-anywhere">
+          {/* Its click area is the whole card. */}
+          <Link
+            to={`/projects/${project.id}`}
+            title={project.name}
+            className="after:absolute after:inset-0 after:rounded-lg"
+          >
+            {project.name}
+          </Link>
+        </h3>
         {showStatus && <StatusBadge status={project.status} />}
+        <QuickLookButton
+          record={{ kind: 'project', id: project.id }}
+          name={project.name}
+          className="relative -my-1 -mr-1"
+        />
       </div>
       {project.next_task ? (
-        <p className="mt-1 text-sm">
-          <span className="text-muted-foreground">Next: </span>
-          {project.next_task.title}
+        <p className="mt-1.5 flex items-start gap-1.5 text-sm">
+          <ArrowRight aria-hidden className="mt-1 size-3 shrink-0 text-muted-foreground" />
+          <span className="sr-only">Next step:</span>
+          <span className="line-clamp-2 min-w-0 wrap-anywhere">{project.next_task.title}</span>
         </p>
       ) : (
-        <p className="mt-1 text-sm text-muted-foreground italic">No next step</p>
+        <p className="mt-1.5 text-sm text-muted-foreground">No next step</p>
       )}
-      <ReadinessBar readiness={project.readiness} className="mt-2" />
-      <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-        <span>Touched {timeAgo(project.last_touched_at)}</span>
-        <TagChips tags={project.tags} />
-      </div>
-    </Link>
+      <ReadinessBar readiness={project.readiness} className="mt-2.5 max-w-xs" />
+      {(quiet || project.tags.length > 0) && (
+        <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+          {quiet && <QuietFor since={project.last_touched_at} />}
+          <TagChips tags={project.tags} />
+        </div>
+      )}
+    </div>
   )
 }

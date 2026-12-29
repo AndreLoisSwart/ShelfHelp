@@ -161,8 +161,7 @@ export function MarkdownEditor({
     editorProps: {
       attributes: {
         'aria-label': rest['aria-label'],
-        class:
-          'prose prose-neutral dark:prose-invert max-w-none min-h-40 px-3 py-2 text-sm focus:outline-none',
+        class: 'prose prose-theme max-w-none min-h-40 px-3 py-2 text-sm focus:outline-none',
       },
     },
     onUpdate: ({ editor }) => callbacks.current.onChange(editor.getMarkdown()),

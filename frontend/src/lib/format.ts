@@ -2,6 +2,13 @@
 export const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
 
+/** A location's path without the levels between its zone and itself:
+ * "Workshop › … › Third shelf". */
+export function shortPath(path: string): string {
+  const parts = path.split(' › ')
+  return parts.length > 2 ? `${parts[0]} › … › ${parts.at(-1)}` : path
+}
+
 export const plural = (count: number, noun: string) => `${count} ${noun}${count === 1 ? '' : 's'}`
 
 const relative = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' })

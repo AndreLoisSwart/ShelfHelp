@@ -1,5 +1,4 @@
 import { X } from 'lucide-react'
-import { Link } from 'react-router'
 import type { ItemDetail, ItemProjectOut, Requirement } from '@/api/generated/model'
 import {
   useCreateProject,
@@ -11,6 +10,7 @@ import { EntityPicker } from '@/components/entity-picker'
 import { StatusBadge } from '@/components/status-badge'
 import { Button } from '@/components/ui/button'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { RecordLink } from '@/features/quick-look/record-link'
 import { FINISHED_PROJECT_STATUSES, REQUIREMENT_LABELS } from '@/lib/statuses'
 
 function LinkedProject({ itemId, link }: { itemId: number; link: ItemProjectOut }) {
@@ -20,13 +20,15 @@ function LinkedProject({ itemId, link }: { itemId: number; link: ItemProjectOut 
 
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 pr-1 pl-3">
-      <Link
-        to={`/projects/${project.id}?tab=items`}
+      <RecordLink
+        record={{ kind: 'project', id: project.id, tab: 'items' }}
         className="flex min-w-0 flex-1 basis-48 items-center gap-2 hover:underline"
       >
-        <span className="truncate font-medium">{project.name}</span>
+        <span title={project.name} className="line-clamp-2 font-medium wrap-anywhere">
+          {project.name}
+        </span>
         <StatusBadge status={project.status} />
-      </Link>
+      </RecordLink>
       <div className="flex items-center gap-1">
         <ToggleGroup
           type="single"
@@ -74,7 +76,7 @@ export function ItemProjects({ item }: { item: ItemDetail }) {
     linkItem.mutate({ projectId, itemId: item.id, data: { requirement: 'required', note: '' } })
 
   return (
-    <div className="grid gap-3">
+    <div className="grid grid-cols-1 gap-3">
       {item.projects.length > 0 && (
         <div className="-mx-3 divide-y">
           {item.projects.map((link) => (
@@ -93,7 +95,7 @@ export function ItemProjects({ item }: { item: ItemDetail }) {
         onCreate={(name) =>
           createProject.mutate({ data: { name } }, { onSuccess: (project) => link(project.id) })
         }
-        className="w-full sm:w-80"
+        className="w-full @lg:w-80"
       />
     </div>
   )

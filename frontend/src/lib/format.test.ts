@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { daysAsWeeks, durationSince } from './format'
+import { daysAsWeeks, durationSince, shortPath } from './format'
 
 const DAY = 86_400_000
 const now = Date.UTC(2026, 10, 4, 12)
@@ -21,5 +21,13 @@ describe('daysAsWeeks', () => {
     expect(daysAsWeeks(7)).toBe('1 week')
     expect(daysAsWeeks(21)).toBe('3 weeks')
     expect(daysAsWeeks(10)).toBe('10 days')
+  })
+})
+
+describe('shortPath', () => {
+  it('drops only the middle levels', () => {
+    expect(shortPath('Workshop')).toBe('Workshop')
+    expect(shortPath('Workshop › Drawers')).toBe('Workshop › Drawers')
+    expect(shortPath('Workshop › Drawers › Third › Left')).toBe('Workshop › … › Left')
   })
 })

@@ -23,7 +23,6 @@ import {
   STATUS_ACTIVE_TONES,
 } from '@/lib/statuses'
 import { usePersistentState } from '@/lib/use-persistent-state'
-import { useWidePage } from '@/components/layout/page-width'
 import { NewProjectDialog } from './new-project-dialog'
 import { ProjectBoard } from './project-board'
 import { ProjectCard } from './project-card'
@@ -33,7 +32,7 @@ import { CardsSkeleton } from '@/components/loading'
 const VIEWS = ['board', 'list'] as const
 
 const newProjectButton = (
-  <Button>
+  <Button variant="outline">
     <Plus />
     New project
   </Button>
@@ -43,8 +42,6 @@ export function ProjectsPage() {
   const queryClient = useQueryClient()
   const updateProject = useUpdateProject()
   const [view, setView] = usePersistentState('projects-view', 'board', VIEWS)
-  // The board's columns need the room; the list reads better at the normal width.
-  useWidePage(view === 'board')
 
   // Filters live in the URL, so they survive going back from a project.
   const [params, setParams] = useSearchParams()
@@ -96,44 +93,56 @@ export function ProjectsPage() {
 
   return (
     <>
-      <PageHeader title="Projects" actions={<NewProjectDialog trigger={newProjectButton} />} />
+      <PageHeader
+        title="Projects"
+        count={projects && shown.length}
+        actions={<NewProjectDialog trigger={newProjectButton} />}
+      />
 
-      <FilterBar>
-        <ToggleGroup
-          type="single"
-          variant="outline"
-          value={view}
-          onValueChange={(next) => next && setView(next as (typeof VIEWS)[number])}
-          aria-label="View"
-        >
-          <ToggleGroupItem value="board" aria-label="Board">
-            <Columns3 />
-            Board
-          </ToggleGroupItem>
-          <ToggleGroupItem value="list" aria-label="List">
-            <List />
-            List
-          </ToggleGroupItem>
-        </ToggleGroup>
-        <EntityPicker
-          options={tags.map((tag) => ({ id: tag.id, label: tag.name }))}
-          value={tagId ?? null}
-          onChange={(id) => setFilter('tag', id === null ? [] : [String(id)])}
-          placeholder="All tags"
-          noneLabel="All tags"
-          searchPlaceholder="Find a tag…"
-          className="w-40"
-        />
-        <div className="flex items-center gap-2">
-          <Switch
-            id="show-finished"
-            checked={showFinished}
-            onCheckedChange={(checked) => setFilter('finished', checked ? ['1'] : [])}
-          />
-          <Label htmlFor="show-finished" className="font-normal">
-            Show finished
-          </Label>
-        </div>
+      <FilterBar
+        lead={
+          <ToggleGroup
+            type="single"
+            variant="outline"
+            value={view}
+            onValueChange={(next) => next && setView(next as (typeof VIEWS)[number])}
+            aria-label="View"
+          >
+            <ToggleGroupItem value="board" aria-label="Board">
+              <Columns3 />
+              Board
+            </ToggleGroupItem>
+            <ToggleGroupItem value="list" aria-label="List">
+              <List />
+              List
+            </ToggleGroupItem>
+          </ToggleGroup>
+        }
+        more={
+          <>
+            <EntityPicker
+              options={tags.map((tag) => ({ id: tag.id, label: tag.name }))}
+              value={tagId ?? null}
+              onChange={(id) => setFilter('tag', id === null ? [] : [String(id)])}
+              placeholder="All tags"
+              noneLabel="All tags"
+              searchPlaceholder="Find a tag…"
+              className="w-full sm:w-40"
+            />
+            <div className="flex items-center gap-2">
+              <Switch
+                id="show-finished"
+                checked={showFinished}
+                onCheckedChange={(checked) => setFilter('finished', checked ? ['1'] : [])}
+              />
+              <Label htmlFor="show-finished" className="font-normal">
+                Show finished
+              </Label>
+            </div>
+          </>
+        }
+        moreActive={(tagId !== undefined ? 1 : 0) + (showFinished ? 1 : 0)}
+      >
         {view === 'list' && (
           <ToggleGroup
             type="multiple"
@@ -174,7 +183,7 @@ export function ProjectsPage() {
       ) : view === 'board' ? (
         <ProjectBoard projects={shown} statuses={visibleStatuses} onMove={move} />
       ) : shown.length ? (
-        <div className="grid gap-2">
+        <div className="grid grid-cols-1 gap-2">
           {shown.map((project) => (
             <ProjectCard key={project.id} project={project} />
           ))}

@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils'
 type Props = {
   children: ReactNode
   className?: string
+  wrapperClassName?: string
   onClickCapture?: (e: MouseEvent) => void
 }
 
@@ -14,7 +15,12 @@ type Props = {
  * with more beyond it. Desktop scrollbars are often hidden until used (and sit at the
  * bottom of a tall row); phones swipe, so the hints are for wider screens only.
  */
-export function HorizontalScroller({ children, className, onClickCapture }: Props) {
+export function HorizontalScroller({
+  children,
+  className,
+  wrapperClassName,
+  onClickCapture,
+}: Props) {
   const ref = useRef<HTMLDivElement>(null)
   const [more, setMore] = useState({ left: false, right: false })
 
@@ -75,8 +81,14 @@ export function HorizontalScroller({ children, className, onClickCapture }: Prop
   )
 
   return (
-    <div className="relative">
-      <div ref={ref} onScroll={update} onClickCapture={onClickCapture} className={className}>
+    <div className={cn('relative', wrapperClassName)}>
+      {/* Positioned, so screen-reader-only text inside scrolls with it instead of widening the page. */}
+      <div
+        ref={ref}
+        onScroll={update}
+        onClickCapture={onClickCapture}
+        className={cn('relative', className)}
+      >
         {children}
       </div>
       {more.left && edge('left')}

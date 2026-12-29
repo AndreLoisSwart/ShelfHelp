@@ -76,7 +76,8 @@ function SortableTask({
               aria-label={`Make ${task.title} the next step`}
               title="Make next step"
               onClick={onMakeNext}
-              className="-my-1 text-muted-foreground"
+              // With a mouse it waits for the pointer; on touch it's always there.
+              className="-my-1 text-muted-foreground pointer-fine:not-group-hover/task:not-focus-visible:opacity-0"
             >
               <ArrowUpToLine />
             </Button>

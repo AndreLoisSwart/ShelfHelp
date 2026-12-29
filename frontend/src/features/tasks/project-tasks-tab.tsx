@@ -20,7 +20,7 @@ export function ProjectTasksTab({ projectId }: { projectId: number }) {
   const done = tasks?.filter((task) => task.done_at !== null) ?? []
 
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-1 gap-4">
       <div className="sm:max-w-md">
         <InlineAddForm
           placeholder="Add a task"

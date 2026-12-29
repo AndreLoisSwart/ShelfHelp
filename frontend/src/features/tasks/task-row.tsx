@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
-import { Link } from 'react-router'
 import type { TaskSummary } from '@/api/generated/model'
 import { TagChips } from '@/components/tag-chips'
+import { RecordLink } from '@/features/quick-look/record-link'
 import { cn } from '@/lib/utils'
 import { itemReadiness } from './readiness'
 import { TaskCheckbox } from './task-checkbox'
@@ -27,7 +27,10 @@ export function TaskRow({ task, showProject, handle, badge, actions, className }
   const meta = badge || readiness || task.tags.length > 0 || (showProject && task.project)
   return (
     <div
-      className={cn('flex items-start gap-3 rounded-md px-3 py-2.5 hover:bg-muted/60', className)}
+      className={cn(
+        'group/task flex items-start gap-3 rounded-md px-3 py-2.5 hover:bg-muted/60 has-[a[aria-current=true]]:bg-muted',
+        className,
+      )}
     >
       {handle}
       <TaskCheckbox
@@ -37,17 +40,18 @@ export function TaskRow({ task, showProject, handle, badge, actions, className }
         className="mt-0.5"
       />
       <div className="min-w-0 flex-1">
-        <Link
-          to={`/tasks/${task.id}`}
+        <RecordLink
+          record={{ kind: 'task', id: task.id }}
+          title={task.title}
           className={cn(
-            'block wrap-anywhere hover:underline',
+            'line-clamp-2 wrap-anywhere hover:underline',
             done && 'text-muted-foreground line-through',
           )}
         >
           {task.title}
-        </Link>
+        </RecordLink>
         {meta && (
-          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
             {badge}
             {showProject && task.project && <span>{task.project.name}</span>}
             {readiness && (

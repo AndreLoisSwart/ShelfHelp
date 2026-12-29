@@ -10,6 +10,7 @@ import App from './App'
 import './index.css'
 import { BASE_PATH } from './lib/base-path'
 import { isOnline, onConnectionChange, setOnline } from './lib/connection'
+import { startTheme } from './lib/theme'
 
 const queryClient: QueryClient = new QueryClient({
   defaultOptions: {
@@ -48,6 +49,8 @@ const queryClient: QueryClient = new QueryClient({
 onConnectionChange(() => {
   if (isOnline()) void queryClient.invalidateQueries()
 })
+
+startTheme()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

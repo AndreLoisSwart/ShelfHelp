@@ -57,6 +57,16 @@ export const STATUS_TONES: Record<Status, string> = {
   abandoned: NEUTRAL,
 }
 
+/** A solid dot, e.g. in the board's column headings. */
+export const PROJECT_STATUS_DOTS: Record<ProjectStatus, string> = {
+  someday: 'bg-muted-foreground/60',
+  planned: 'bg-status-violet',
+  active: 'bg-status-green',
+  paused: 'bg-status-amber',
+  done: 'bg-muted-foreground/60',
+  abandoned: 'bg-muted-foreground/60',
+}
+
 /** For toggles: the tone applies only while the toggle is on. */
 export const STATUS_ACTIVE_TONES: Record<Status, string> = {
   have: 'data-[state=on]:bg-status-green/15 data-[state=on]:text-status-green',

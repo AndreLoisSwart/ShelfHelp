@@ -55,7 +55,7 @@ function HitItem({ value, hit, icon, onSelect }: HitItemProps) {
     <CommandItem value={value} onSelect={onSelect} className="items-start">
       {icon}
       <div className="grid min-w-0 flex-1 gap-0.5">
-        <span className="truncate">
+        <span className="line-clamp-2 wrap-anywhere">
           <Highlighted text={hit.title} />
         </span>
         {hit.snippet.trim() && (

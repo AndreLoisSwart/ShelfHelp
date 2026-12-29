@@ -7,12 +7,15 @@ import type { ShoppingItem, ShoppingList } from '@/api/generated/model'
 import { useGetShoppingLists } from '@/api/generated/shopping/shopping'
 import { useListShops } from '@/api/generated/shops/shops'
 import { EmptyState } from '@/components/empty-state'
+import { EntityPicker } from '@/components/entity-picker'
+import { FilterBar } from '@/components/filter-bar'
 import { PageHeader } from '@/components/page-header'
 import { StatusBadge } from '@/components/status-badge'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useLocationTree } from '@/features/locations/location-tree'
+import { RecordLink } from '@/features/quick-look/record-link'
+import { shortPath } from '@/lib/format'
 import { LoadError } from '@/components/load-error'
 import { ListSkeleton } from '@/components/loading'
 
@@ -34,30 +37,42 @@ function ShoppingRow({ item, onGotIt, busy, withZone, withShops }: RowProps) {
   // Under a zone tab or heading, show only where in the zone the item lives.
   const where = withZone ? path : path?.split(' › ').slice(1).join(' › ')
   const details = [
-    where,
+    where && (withZone ? shortPath(where) : where.split(' › ').at(-1)),
     withShops && item.shops.length > 0 && `at ${item.shops.map((s) => s.name).join(', ')}`,
     item.projects.length > 0 && `for ${item.projects.map((p) => p.name).join(', ')}`,
   ].filter(Boolean)
 
   return (
-    <div className="flex items-center gap-2">
-      <Link
-        to={`/items/${item.id}`}
+    <div className="flex items-center gap-2 pr-3">
+      <RecordLink
+        record={{ kind: 'item', id: item.id }}
         className="flex min-w-0 flex-1 items-center gap-3 rounded-md px-3 py-2.5 hover:bg-muted/60"
       >
         <div className="min-w-0 flex-1">
-          <div className="truncate font-medium">{item.name}</div>
-          {details.length > 0 && (
-            <div className="mt-0.5 truncate text-xs text-muted-foreground">
-              {details.join(' · ')}
-            </div>
-          )}
+          <div title={item.name} className="line-clamp-2 font-medium wrap-anywhere">
+            {item.name}
+          </div>
+          {/* On a phone the status goes below the name, leaving the name the width. */}
+          <div className="mt-1 flex items-start gap-2 text-xs text-muted-foreground">
+            <StatusBadge status={item.status} className="sm:hidden" />
+            {details.length > 0 && (
+              <span className="line-clamp-2 min-w-0 py-0.5 wrap-anywhere">
+                {details.join(' · ')}
+              </span>
+            )}
+          </div>
         </div>
-        <StatusBadge status={item.status} />
-      </Link>
-      <Button variant="outline" onClick={onGotIt} disabled={busy}>
-        <Check />
-        Got it
+        <StatusBadge status={item.status} className="max-sm:hidden" />
+      </RecordLink>
+      <Button
+        variant="outline"
+        onClick={onGotIt}
+        disabled={busy}
+        aria-label={`Got it: ${item.name}`}
+        className="max-sm:size-11"
+      >
+        <Check className="max-sm:size-5" />
+        <span className="max-sm:hidden">Got it</span>
       </Button>
     </div>
   )
@@ -136,6 +151,7 @@ export function ShoppingPage() {
     )
   }
 
+  const count = lists.reduce((total, list) => total + list.items.length, 0)
   const requested = params.get('zone')
   const current = lists.some((list) => tabValue(list) === requested)
     ? requested!
@@ -160,22 +176,15 @@ export function ShoppingPage() {
   }
 
   const shopFilter = shops.length > 0 && (
-    <ToggleGroup
-      type="single"
-      variant="outline"
-      size="sm"
-      value={shop ? String(shop.id) : 'any'}
-      onValueChange={(value) => value && setParam('shop', value === 'any' ? null : value)}
-      aria-label="Shop"
-      className="mb-4 flex-wrap justify-start"
-    >
-      <ToggleGroupItem value="any">Any shop</ToggleGroupItem>
-      {shops.map((s) => (
-        <ToggleGroupItem key={s.id} value={String(s.id)}>
-          {s.name}
-        </ToggleGroupItem>
-      ))}
-    </ToggleGroup>
+    <EntityPicker
+      options={shops.map((s) => ({ id: s.id, label: s.name }))}
+      value={shop?.id ?? null}
+      onChange={(id) => setParam('shop', id === null ? null : String(id))}
+      placeholder="Any shop"
+      noneLabel="Any shop"
+      searchPlaceholder="Find a shop…"
+      className="w-full sm:w-44"
+    />
   )
 
   if (shop) {
@@ -187,13 +196,11 @@ export function ShoppingPage() {
       }))
       .filter(({ items }) => items.length > 0)
     const unset = lists.flatMap((list) => list.items.filter((item) => item.shops.length === 0))
+    const shown = atShop.reduce((total, { items }) => total + items.length, unset.length)
     return (
       <>
-        <PageHeader
-          title="Shopping"
-          description={`What to get at ${shop.name}, across all zones.`}
-        />
-        {shopFilter}
+        <PageHeader title="Shopping" count={shown} />
+        <FilterBar>{shopFilter}</FilterBar>
         {atShop.length === 0 && unset.length === 0 ? (
           <EmptyState icon={ShoppingCart} title={`Nothing to get at ${shop.name}`} />
         ) : (
@@ -221,19 +228,21 @@ export function ShoppingPage() {
 
   return (
     <>
-      <PageHeader title="Shopping" description="Everything low, out or needed, by zone." />
-      {shopFilter}
+      <PageHeader title="Shopping" count={count} />
       <Tabs value={current} onValueChange={(zone) => setParam('zone', zone)}>
-        <TabsList className="h-auto flex-wrap justify-start">
-          {lists.map((list) => (
-            <TabsTrigger key={tabValue(list)} value={tabValue(list)}>
-              {list.zone?.name ?? 'Unassigned'}
-              <span className="text-xs text-muted-foreground">{list.items.length}</span>
-            </TabsTrigger>
-          ))}
-        </TabsList>
+        <FilterBar>
+          {shopFilter}
+          <TabsList className="h-auto! flex-wrap justify-start">
+            {lists.map((list) => (
+              <TabsTrigger key={tabValue(list)} value={tabValue(list)}>
+                {list.zone?.name ?? 'Unassigned'}
+                <span className="text-xs text-muted-foreground">{list.items.length}</span>
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </FilterBar>
         {lists.map((list) => (
-          <TabsContent key={tabValue(list)} value={tabValue(list)} className="mt-4">
+          <TabsContent key={tabValue(list)} value={tabValue(list)}>
             {list.items.length > 0 ? (
               <div className="-mx-3 divide-y">
                 {list.items.map((item) => row(item, { withShops: true }))}

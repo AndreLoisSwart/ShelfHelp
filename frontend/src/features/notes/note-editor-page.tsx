@@ -10,6 +10,7 @@ import { EmptyState } from '@/components/empty-state'
 import { EntityPicker } from '@/components/entity-picker'
 import { LazyMarkdownEditor } from '@/components/lazy-markdown-editor'
 import { NotFound } from '@/components/not-found'
+import { DetailHeader } from '@/components/page-header'
 import { Button } from '@/components/ui/button'
 import { FilesAndLinks } from '@/features/attachments/files-and-links'
 import { InboxNotice } from '@/features/inbox/inbox-notice'
@@ -41,34 +42,37 @@ export function NoteEditorPage() {
 
   return (
     <>
-      <div className="flex items-start gap-2">
+      <DetailHeader
+        actions={
+          <ConfirmDialog
+            title={`Delete ${note.title}?`}
+            description="This can't be undone."
+            onConfirm={() =>
+              deleteNote.mutate(
+                { noteId },
+                {
+                  onSuccess: () =>
+                    navigate(note.project ? `/projects/${note.project.id}?tab=notes` : '/notes', {
+                      replace: true,
+                    }),
+                },
+              )
+            }
+            trigger={
+              <Button variant="ghost" size="icon" aria-label="Delete note">
+                <Trash2 />
+              </Button>
+            }
+          />
+        }
+      >
         <EditableText
           value={note.title}
           onSave={(title) => save({ title })}
           aria-label="Title"
           className="-ml-2 text-2xl font-semibold tracking-tight"
         />
-        <ConfirmDialog
-          title={`Delete ${note.title}?`}
-          description="This can't be undone."
-          onConfirm={() =>
-            deleteNote.mutate(
-              { noteId },
-              {
-                onSuccess: () =>
-                  navigate(note.project ? `/projects/${note.project.id}?tab=notes` : '/notes', {
-                    replace: true,
-                  }),
-              },
-            )
-          }
-          trigger={
-            <Button variant="ghost" size="icon" className="mt-1" aria-label="Delete note">
-              <Trash2 />
-            </Button>
-          }
-        />
-      </div>
+      </DetailHeader>
 
       {note.in_inbox && <InboxNotice onDone={() => save({ in_inbox: false })} className="mt-2" />}
       <div className="mt-2 mb-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">

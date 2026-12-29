@@ -18,7 +18,7 @@ type Props = {
 function NoteRow({ note, showProject }: { note: NoteSummary; showProject: boolean }) {
   return (
     <Link to={`/notes/${note.id}`} className="block rounded-md px-3 py-2.5 hover:bg-muted/60">
-      <div className="truncate font-medium">{note.title}</div>
+      <div className="line-clamp-2 font-medium wrap-anywhere">{note.title}</div>
       {note.excerpt && (
         <p className="mt-0.5 line-clamp-2 text-sm text-muted-foreground">{note.excerpt}</p>
       )}

@@ -94,7 +94,7 @@ export function ProjectItemsTab({ projectId }: { projectId: number }) {
     .filter((group) => group.links.length > 0)
 
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-1 gap-4">
       <EntityPicker
         options={allItems
           .filter((item) => !linkedIds.has(item.id))
@@ -110,7 +110,7 @@ export function ProjectItemsTab({ projectId }: { projectId: number }) {
             { onSuccess: (item) => link(item.id) },
           )
         }
-        className="w-full sm:w-80"
+        className="w-full @lg:w-80"
       />
       {isPending ? (
         <ListSkeleton rows={3} />

@@ -1,7 +1,7 @@
-import { Link } from 'react-router'
 import type { NextTask } from '@/api/generated/model'
 import { useCreateTask } from '@/api/generated/tasks/tasks'
 import { EditableText } from '@/components/editable-text'
+import { RecordLink } from '@/features/quick-look/record-link'
 import { cn } from '@/lib/utils'
 import { TaskCheckbox } from './task-checkbox'
 import { useToggleTask } from './use-toggle-task'
@@ -38,9 +38,12 @@ export function NextStep({ projectId, projectName, nextTask, className }: Props)
         aria-label={`Tick off ${nextTask.title}`}
         className="mt-0.5"
       />
-      <Link to={`/tasks/${nextTask.id}`} className="min-w-0 wrap-anywhere hover:underline">
+      <RecordLink
+        record={{ kind: 'task', id: nextTask.id }}
+        className="min-w-0 wrap-anywhere hover:underline"
+      >
         {nextTask.title}
-      </Link>
+      </RecordLink>
     </div>
   )
 }

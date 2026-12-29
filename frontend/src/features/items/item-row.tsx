@@ -1,9 +1,10 @@
 import { CornerDownRight, Minus, Plus } from 'lucide-react'
-import { Link } from 'react-router'
 import type { ItemSummary } from '@/api/generated/model'
 import { StatusBadge } from '@/components/status-badge'
 import { TagChips } from '@/components/tag-chips'
 import { Button } from '@/components/ui/button'
+import { RecordLink } from '@/features/quick-look/record-link'
+import { shortPath } from '@/lib/format'
 
 /** A parent row's +/- control for showing its child items. */
 export type Expander = { count: number; open: boolean; onToggle: () => void }
@@ -20,7 +21,7 @@ type Props = {
 export function ItemRow({ item, depth = 0, locationPath, gutter = false, expander }: Props) {
   return (
     <div
-      className="flex items-center rounded-md hover:bg-muted/60"
+      className="flex items-center rounded-md hover:bg-muted/60 has-[a[aria-current=true]]:bg-muted"
       style={{ paddingLeft: (gutter ? 4 : 12) + depth * 20 }}
     >
       {gutter &&
@@ -38,11 +39,16 @@ export function ItemRow({ item, depth = 0, locationPath, gutter = false, expande
         ) : (
           <span className="size-8 shrink-0" />
         ))}
-      <Link to={`/items/${item.id}`} className="flex min-w-0 flex-1 items-center gap-3 py-2.5 pr-3">
+      <RecordLink
+        record={{ kind: 'item', id: item.id }}
+        className="flex min-w-0 flex-1 items-center gap-3 py-2.5 pr-3"
+      >
         {depth > 0 && <CornerDownRight className="size-3.5 shrink-0 text-muted-foreground" />}
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline gap-2">
-            <span className="truncate font-medium">{item.name}</span>
+            <span title={item.name} className="line-clamp-2 font-medium wrap-anywhere">
+              {item.name}
+            </span>
             {expander && (
               <span className="shrink-0 text-xs text-muted-foreground">
                 {expander.count} {expander.count === 1 ? 'part' : 'parts'}
@@ -50,14 +56,15 @@ export function ItemRow({ item, depth = 0, locationPath, gutter = false, expande
             )}
           </div>
           {(locationPath || item.tags.length > 0) && (
-            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-              {locationPath && <span className="truncate">{locationPath}</span>}
-              <TagChips tags={item.tags} />
+            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
+              {locationPath && <span title={locationPath}>{shortPath(locationPath)}</span>}
+              {/* On a phone they're on the item itself, a tap away. */}
+              <TagChips tags={item.tags} className="max-sm:hidden" />
             </div>
           )}
         </div>
         <StatusBadge status={item.status} />
-      </Link>
+      </RecordLink>
     </div>
   )
 }

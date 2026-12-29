@@ -110,7 +110,7 @@ export function EntityPicker({
                 >
                   <Check className={cn(option.id === value ? 'opacity-100' : 'opacity-0')} />
                   <span
-                    className="truncate"
+                    className="line-clamp-2 wrap-anywhere"
                     style={{ paddingLeft: query ? 0 : (option.depth ?? 0) * 12 }}
                   >
                     {option.label}
